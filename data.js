@@ -131,6 +131,118 @@ const CURRICULUM_DATA = {
     // ==========================================
     // MATEMATİK
     // ==========================================
+    
+    
+    'math_patterns': {
+        title: '🧩 Sayı Örüntüleri',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">Sayı Örüntüsü Nedir?</h3>
+            <p>Sayıların belirli bir kurala göre ardışık olarak dizilmesine <strong>sayı örüntüsü</strong> denir.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Örüntü Kuralı:</strong> Örüntüler artarak veya azalarak devam edebilir. Kuralı bulmak için ardışık iki sayı arasındaki farka bakılır.</li>
+                <li><strong>Örnek (Artan):</strong> 2 - 4 - 6 - 8 (Kural: Sayılar 2'şer artarak ilerliyor.)</li>
+                <li><strong>Örnek (Azalan):</strong> 20 - 15 - 10 - 5 (Kural: Sayılar 5'er azalarak ilerliyor.)</li>
+            </ul>
+        `,
+        questions: []
+    },
+    'math_numbers': {
+        title: '🔢 Doğal Sayılar',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">3 Basamaklı Doğal Sayılar</h3>
+            <p>Üç rakamdan oluşan sayılara üç basamaklı doğal sayılar denir. En küçük üç basamaklı sayı 100, en büyüğü 999'dur.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Basamak Değeri:</strong> Bir rakamın bulunduğu basamağa göre aldığı değerdir. (Örn: 245 sayısında 2'nin basamak değeri 200'dür.)</li>
+                <li><strong>Yuvarlama:</strong> Bir sayıyı en yakın onluğa veya yüzlüğe yuvarlarken son rakamlara bakarız. (Örn: 43 en yakın onlukta 40 olur, 47 ise 50 olur.)</li>
+                <li><strong>Sıralama:</strong> Sayıları büyükten küçüğe veya küçükten büyüğe sembol kullanarak sıralarız (>, <).</li>
+            </ul>
+        `,
+        questions: [
+            { v: 'Basamak', q: '345 sayısındaki 3 rakamının basamak değeri kaçtır?', a: '300', o: ['3', '30'] },
+            { v: 'Yuvarlama', q: '58 sayısı en yakın onluğa yuvarlandığında kaç olur?', a: '60', o: ['50', '65'] },
+            { v: 'Sıralama', q: 'Aşağıdaki sıralamalardan hangisi doğrudur?', a: '125 < 140', o: ['150 < 120', '200 > 300'] }
+        ]
+    },
+    'math_addition': {
+        title: '➕ Toplama İşlemi',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">Doğal Sayılarla Toplama</h3>
+            <p>Üç basamaklı sayılarla toplama işlemi yaparken birler basamağından başlanır.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Eldesiz Toplama:</strong> Basamaklardaki rakamların toplamı 10'dan küçükse eldesiz toplama olur.</li>
+                <li><strong>Eldeli Toplama:</strong> Basamaklardaki rakamların toplamı 10 veya daha büyükse, 10'luk yandaki basamağa elde olarak geçer.</li>
+            </ul>
+        `,
+        questions: [
+            { v: 'Toplam', q: '125 + 143 işleminin sonucu kaçtır?', a: '268', o: ['258', '278'] },
+            { v: 'Elde', q: '248 + 135 işleminde birler basamağı toplandığında elde kaç kalır?', a: '1', o: ['0', '2'] }
+        ]
+    },
+    'math_length': {
+        title: '📏 Uzunluk Ölçme',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">Metre ve Santimetre</h3>
+            <p>Uzunlukları ölçmek için standart ölçü birimlerini kullanırız.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Metre (m):</strong> Kapı, duvar, tahta gibi uzun nesneleri ölçmek için metre kullanılır.</li>
+                <li><strong>Santimetre (cm):</strong> Kalem, silgi, kitap gibi daha kısa nesneleri ölçmek için santimetre kullanılır.</li>
+                <li><strong>Dönüşüm:</strong> 1 metre = 100 santimetre (1 m = 100 cm).</li>
+            </ul>
+        `,
+        questions: [
+            { v: 'Birim', q: 'Sınıfımızın boyunu hangi birimle ölçmek daha uygundur?', a: 'Metre', o: ['Santimetre', 'Kilometre'] },
+            { v: 'Dönüşüm', q: '2 metre kaç santimetredir?', a: '200 cm', o: ['20 cm', '2000 cm'] },
+            { v: 'Ölçü', q: 'Yarım metre kaç santimetredir?', a: '50 cm', o: ['25 cm', '100 cm'] }
+        ]
+    },
+    'math_perimeter_area': {
+        title: '📐 Çevre ve Alan',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">Çevre ve Alan Ölçme</h3>
+            <p>Geometrik şekillerin etrafını ve kapladığı yeri ölçebiliriz.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Çevre Ölçme:</strong> Bir şeklin bütün kenar uzunluklarının toplamıdır. Örneğin bir karenin çevresi için 4 kenarı toplanır.</li>
+                <li><strong>Alan Ölçme:</strong> Bir şeklin yüzeyinin kapladığı düzleme alan denir. Kareli kağıtta şeklin içindeki birim kareler sayılarak alan bulunabilir.</li>
+            </ul>
+        `,
+        questions: [
+            { v: 'Çevre', q: 'Bir kenarı 5 cm olan karenin çevresi kaç cm\'dir?', a: '20', o: ['25', '10'] },
+            { v: 'Kavram', q: 'Bir şeklin etrafındaki çizgilerin toplam uzunluğuna ne denir?', a: 'Çevre', o: ['Alan', 'Hacim'] }
+        ]
+    },
+    'math_weight': {
+        title: '⚖️ Tartma',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">Kilogram ve Gram</h3>
+            <p>Maddelerin miktarını (kütlesini) ölçmek için tartma birimlerini kullanırız.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Kilogram (kg):</strong> Karpuz, insan, un gibi ağır şeyleri kilogram ile tartarız.</li>
+                <li><strong>Gram (g):</strong> Altın, baharat gibi hafif şeyleri gram ile tartarız.</li>
+                <li><strong>Dönüşüm:</strong> 1 kilogram = 1000 gram (1 kg = 1000 g), Yarım kilogram = 500 gram.</li>
+            </ul>
+        `,
+        questions: [
+            { v: 'Birim', q: 'Bir çuval patatesi hangi birimle tartarız?', a: 'Kilogram', o: ['Gram', 'Litre'] },
+            { v: 'Yarım kg', q: 'Yarım kilogram kaç gramdır?', a: '500 g', o: ['250 g', '1000 g'] }
+        ]
+    },
+    'math_liquid': {
+        title: '💧 Sıvıları Ölçme',
+        summary: `
+            <h3 style="color:#2c3e50; margin-bottom:10px;">Litre ve Yarım Litre</h3>
+            <p>Su, süt, meyve suyu gibi akışkan maddelerin miktarını litre ile ölçeriz.</p>
+            <ul style="margin-left: 20px; margin-bottom:15px;">
+                <li><strong>Litre (L):</strong> Sıvıların temel ölçü birimidir.</li>
+                <li><strong>Yarım Litre:</strong> 1 Litrenin içinde 2 tane yarım litre vardır.</li>
+                <li>4 tane çeyrek litre = 1 Litre eder.</li>
+            </ul>
+        `,
+        questions: [
+            { v: 'Litre', q: 'Aşağıdakilerden hangisi litre ile ölçülür?', a: 'Süt', o: ['Elma', 'Kumaş'] },
+            { v: 'Yarım', q: '4 tane yarım litre süt toplam kaç litre eder?', a: '2 Litre', o: ['1 Litre', '4 Litre'] }
+        ]
+    },
+
     'fractions': {
         title: '🍕 Kesirleri Öğrenelim',
         summary: `

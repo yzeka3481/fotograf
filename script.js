@@ -300,24 +300,286 @@ document.addEventListener('DOMContentLoaded', () => {
         setQuizMode('learn');
     }
 
+
+    function generateDynamicMathQuestion(topic) {
+        let r = Math.random;
+        let randInt = (min, max) => Math.floor(r() * (max - min + 1)) + min;
+        // Helper to generate distinct wrong options
+        let getWrongs = (ans, type, maxOffset) => {
+            let numAns = parseInt(ans);
+            if (!isNaN(numAns)) {
+                let w1 = numAns + randInt(1, maxOffset);
+                let w2 = numAns - randInt(1, maxOffset);
+                if (w2 < 0 && type !== 'allowNegative') w2 = numAns + randInt(maxOffset + 1, maxOffset + 5);
+                if (w1 === w2) w1 += 1;
+                return [w1.toString(), w2.toString()];
+            }
+            return ["Hata1", "Hata2"]; // Fallback if not a pure number
+        };
+
+        if (topic === 'math_patterns') {
+            let rType = randInt(1, 4); 
+            let step = randInt(2, 9);
+            let isIncreasing = randInt(0, 1) === 1;
+            let start = isIncreasing ? randInt(1, 20) : randInt(50, 90);
+            
+            let seq = [];
+            let current = start;
+            for(let i=0; i<6; i++) {
+                seq.push(current);
+                current = isIncreasing ? current + step : current - step;
+            }
+            
+            if (rType === 1) {
+                let missingIdx = randInt(1, 4);
+                let answer = seq[missingIdx];
+                let wrongs = getWrongs(answer, 'none', 3);
+                seq[missingIdx] = "?";
+                return { v: 'Örüntü', q: `Aşağıdaki sayı örüntüsünde "?" olan yere hangi sayı gelmelidir?\n${seq.join(" - ")}`, a: answer.toString(), o: wrongs };
+            } else if (rType === 2) {
+                let rule = isIncreasing ? `${step} artarak` : `${step} azalarak`;
+                let wrongRule1 = isIncreasing ? `${step+1} artarak` : `${step-1} azalarak`;
+                let wrongRule2 = !isIncreasing ? `${step} artarak` : `${step} azalarak`;
+                if(wrongRule1 === wrongRule2 || wrongRule1 === rule || wrongRule2 === rule) {
+                   wrongRule1 = `${step+2} artarak`; wrongRule2 = `${step+2} azalarak`;
+                }
+                return { v: 'Kural', q: `Aşağıda verilen sayı örüntüsünün kuralı nedir?\n${seq.join(" - ")}`, a: rule, o: [wrongRule1, wrongRule2] };
+            } else if (rType === 3) {
+                let breakIdx = randInt(2, 4);
+                let original = seq[breakIdx];
+                let brokenVal = original + randInt(1, 2) * (randInt(0,1) === 0 ? 1 : -1);
+                if (brokenVal === original) brokenVal++;
+                seq[breakIdx] = brokenVal;
+                return { v: 'Hata', q: `Yukarıdaki örüntüde kuralı bozan sayı hangisidir?\n${seq.join(" - ")}`, a: brokenVal.toString(), o: [original.toString(), seq[breakIdx-1].toString()] };
+            } else {
+                let correctSeq = seq.join(" - ");
+                let b1 = [...seq]; b1[2] += randInt(1,3); b1[4] -= randInt(1,3);
+                let b2 = [...seq]; b2[1] -= randInt(1,3); b2[3] += randInt(1,3);
+                return { v: 'Seçim', q: 'Aşağıdakilerden hangisi bir örüntü oluşturur?', a: correctSeq, o: [b1.join(" - "), b2.join(" - ")] };
+            }
+        } else if (topic === 'math_numbers') {
+            let type = randInt(1, 4);
+            if (type === 1) { // Basamak değeri
+                let n = randInt(100, 999);
+                let digits = n.toString().split('');
+                let idx = randInt(0, 2);
+                let vals = [digits[0]*100, digits[1]*10, digits[2]*1];
+                let answer = vals[idx].toString();
+                let o1 = digits[idx].toString();
+                let o2 = (digits[idx]* (idx===0?10:100)).toString();
+                if(o1===answer) o1 = (parseInt(answer)+10).toString();
+                if(o2===answer || o2===o1) o2 = (parseInt(answer)+1).toString();
+                return { v: n, q: `${n} sayısındaki ${digits[idx]} rakamının basamak değeri kaçtır?`, a: answer, o: [o1, o2] };
+            } else if (type === 2) { // Yuvarlama
+                let n = randInt(11, 98);
+                if (n % 10 === 0) n += randInt(1,9); // avoid exact tens
+                let rounded = Math.round(n/10)*10;
+                let wrongs = getWrongs(rounded, 'none', 10);
+                return { v: n, q: `${n} sayısı en yakın onluğa yuvarlandığında kaç olur?`, a: rounded.toString(), o: wrongs };
+            } else if (type === 3) { // Yüzlüğe yuvarlama (3. sınıf)
+                let n = randInt(101, 899);
+                if (n % 100 === 0) n += randInt(1,99);
+                let rounded = Math.round(n/100)*100;
+                let wrongs = [(rounded - 100).toString(), (rounded + 100).toString()];
+                if (wrongs[0] === "0") wrongs[0] = (rounded + 200).toString();
+                return { v: n, q: `${n} sayısı en yakın yüzlüğe yuvarlandığında kaç olur?`, a: rounded.toString(), o: wrongs };
+            } else { // Sıralama
+                let a = randInt(100, 900), b = randInt(100, 900);
+                if(a === b) b++;
+                let ans = a < b ? `${a} < ${b}` : `${a} > ${b}`;
+                let wrong1 = a < b ? `${a} > ${b}` : `${a} < ${b}`;
+                let wrong2 = `${b} < ${a}`;
+                if(wrong1===wrong2) wrong2 = `${a} = ${b}`;
+                return { v: 'Sıralama', q: 'Aşağıdaki sıralamalardan hangisi doğrudur?', a: ans, o: [wrong1, wrong2] };
+            }
+        } else if (topic === 'math_addition') {
+            let type = randInt(1, 3);
+            if (type === 1) { // Normal addition
+                let a = randInt(100, 400), b = randInt(100, 400);
+                let ans = a + b;
+                return { v: 'Toplam', q: `${a} + ${b} işleminin sonucu kaçtır?`, a: ans.toString(), o: getWrongs(ans, 'none', 20) };
+            } else if (type === 2) { // Verilmeyeni bulma
+                let a = randInt(100, 400), ans = randInt(500, 900);
+                let b = ans - a;
+                return { v: 'Toplanan', q: `${a} + ? = ${ans} işleminde verilmeyen toplanan kaçtır?`, a: b.toString(), o: getWrongs(b, 'none', 10) };
+            } else { // Problem
+                let a = randInt(120, 250), b = randInt(100, 150);
+                let ans = a + b;
+                return { v: 'Problem', q: `Bir çiftlikte ${a} koyun, ${b} inek vardır. Toplam hayvan sayısı kaçtır?`, a: ans.toString(), o: getWrongs(ans, 'none', 10) };
+            }
+        } else if (topic === 'subtraction') {
+            let type = randInt(1, 3);
+            if (type === 1) { // Normal subtraction
+                let a = randInt(300, 900), b = randInt(100, a-1);
+                let ans = a - b;
+                return { v: 'Fark', q: `${a} - ${b} işleminin sonucu kaçtır?`, a: ans.toString(), o: getWrongs(ans, 'none', 15) };
+            } else if (type === 2) { // Eksileni bulma
+                let b = randInt(100, 300), ans = randInt(100, 400);
+                let a = ans + b;
+                return { v: 'Eksilen', q: `? - ${b} = ${ans} işleminde eksilen kaçtır?`, a: a.toString(), o: getWrongs(a, 'none', 10) };
+            } else { // Çıkanı bulma
+                let a = randInt(400, 800), ans = randInt(100, a-1);
+                let b = a - ans;
+                return { v: 'Çıkan', q: `${a} - ? = ${ans} işleminde çıkan kaçtır?`, a: b.toString(), o: getWrongs(b, 'none', 10) };
+            }
+        } else if (topic === 'math_length') {
+            let type = randInt(1, 4);
+            if (type === 1) { // m to cm
+                let m = randInt(2, 9);
+                return { v: 'Metre', q: `${m} metre kaç santimetredir?`, a: (m*100) + ' cm', o: [(m*10) + ' cm', (m*1000) + ' cm'] };
+            } else if (type === 2) { // cm to m
+                let cm = randInt(3, 9) * 100;
+                return { v: 'Santimetre', q: `${cm} cm kaç metredir?`, a: (cm/100) + ' m', o: [(cm/10) + ' m', (cm/1000) + ' m'] };
+            } else if (type === 3) { // m + cm 
+                let m = randInt(1, 5), cm = randInt(10, 90);
+                let total = m*100 + cm;
+                return { v: 'Uzunluk', q: `${m} m ${cm} cm toplam kaç cm eder?`, a: total + ' cm', o: [(total-100) + ' cm', (total+10) + ' cm'] };
+            } else { // Problem
+                let a = randInt(12, 25), b = randInt(10, 20);
+                let ans = a + b;
+                return { v: 'Problem', q: `${a} cm uzunluğundaki ipe, ${b} cm daha ip eklenirse yeni boyu kaç cm olur?`, a: ans + ' cm', o: [(ans-5) + ' cm', (ans+10) + ' cm'] };
+            }
+        } else if (topic === 'math_perimeter_area') {
+            let type = randInt(1, 3);
+            if (type === 1) { // Kare çevre
+                let k = randInt(4, 15);
+                let ans = k*4;
+                return { v: 'Kare', q: `Bir kenarı ${k} cm olan karenin çevresi kaç cm'dir?`, a: ans.toString(), o: getWrongs(ans, 'none', 4) };
+            } else if (type === 2) { // Dikdörtgen çevre
+                let k = randInt(3, 8), u = randInt(9, 15);
+                let ans = 2*(k+u);
+                return { v: 'Dikdörtgen', q: `Kısa kenarı ${k} cm, uzun kenarı ${u} cm olan dikdörtgenin çevresi kaç cm'dir?`, a: ans.toString(), o: getWrongs(ans, 'none', 4) };
+            } else { // Kare çevre verilip kenar bulma
+                let k = randInt(5, 12);
+                let cevre = k * 4;
+                return { v: 'Kenar', q: `Çevresi ${cevre} cm olan karenin bir kenarı kaç cm'dir?`, a: k.toString(), o: getWrongs(k, 'none', 2) };
+            }
+        } else if (topic === 'math_weight') {
+            let type = randInt(1, 3);
+            if (type === 1) { // kg to g
+                let kg = randInt(2, 9);
+                return { v: 'Kilogram', q: `${kg} kilogram kaç gramdır?`, a: (kg*1000) + ' g', o: [(kg*100) + ' g', (kg*10) + ' g'] };
+            } else if (type === 2) { // Addition
+                let kg1 = randInt(1, 4), g1 = randInt(200, 500);
+                let ans = (kg1*1000) + g1;
+                return { v: 'Tartı', q: `${kg1} kg ${g1} g, toplam kaç gramdır?`, a: ans + ' g', o: [(ans-1000) + ' g', (ans+100) + ' g'] };
+            } else { // Yarım çeyrek
+                let count = randInt(3, 6) * 2;
+                let ans = count * 500;
+                return { v: 'Yarım kg', q: `${count} tane yarım kilogram toplam kaç gram eder?`, a: ans + ' g', o: [(ans/2) + ' g', (ans*2) + ' g'] };
+            }
+        } else if (topic === 'math_liquid') {
+            let type = randInt(1, 3);
+            if (type === 1) { // L to yarım
+                let L = randInt(2, 8);
+                return { v: 'Litre', q: `${L} litre kaç yarım litredir?`, a: (L*2).toString(), o: [(L*4).toString(), (L).toString()] };
+            } else if (type === 2) { // Çeyrek to L
+                let L = randInt(2, 5);
+                let c = L * 4;
+                return { v: 'Çeyrek L', q: `${c} çeyrek litre kaç litre eder?`, a: L.toString(), o: [(L*2).toString(), (L+1).toString()] };
+            } else { // Problem
+                let cap = randInt(10, 20);
+                let used = randInt(3, 8);
+                let ans = cap - used;
+                return { v: 'Süt', q: `${cap} litrelik sütün ${used} litresi içildi. Geriye kaç litre kaldı?`, a: ans.toString(), o: getWrongs(ans, 'none', 2) };
+            }
+        } else if (topic === 'money') {
+            let type = randInt(1, 3);
+            if (type === 1) { // Lira to Kuruş
+                let lira = randInt(2, 9);
+                return { v: 'Para', q: `${lira} Lira kaç kuruştur?`, a: (lira*100) + ' kr', o: [(lira*10) + ' kr', (lira*1000) + ' kr'] };
+            } else if (type === 2) { // Addition
+                let l1 = randInt(10, 30), l2 = randInt(15, 25);
+                let ans = l1 + l2;
+                return { v: 'Hesap', q: `${l1} TL ve ${l2} TL param var. Toplam param kaç TL'dir?`, a: ans + ' TL', o: getWrongs(ans, 'none', 5).map(x=>x+' TL') };
+            } else { // Para üstü
+                let pay = randInt(50, 100);
+                // Ensure nice numbers
+                pay = Math.floor(pay/10)*10;
+                let cost = randInt(20, pay-10);
+                let ans = pay - cost;
+                return { v: 'Para Üstü', q: `Marketten ${cost} TL'lik ürün aldım ve ${pay} TL verdim. Kaç TL para üstü alırım?`, a: ans + ' TL', o: getWrongs(ans, 'none', 5).map(x=>x+' TL') };
+            }
+        } else if (topic === 'fractions') {
+            let type = randInt(1, 3);
+            if(type===1) { // Bütün yarım
+                let b = randInt(2, 5);
+                return { v: 'Yarım', q: `${b} bütün kaç yarım eder?`, a: (b*2).toString(), o: [(b*4).toString(), (b).toString()]};
+            } else if(type===2) { // Bütün çeyrek
+                let b = randInt(2, 5);
+                return { v: 'Çeyrek', q: `${b} bütün kaç çeyrek eder?`, a: (b*4).toString(), o: [(b*2).toString(), (b).toString()]};
+            } else { // Kesir tanımı
+                let pay = randInt(1, 4), payda = randInt(pay+1, 9);
+                let a1 = `${pay} pay, ${payda} payda`;
+                let w1 = `${payda} pay, ${pay} payda`;
+                let w2 = `${pay} pay, ${pay+1} payda`;
+                return { v: `${pay}/${payda}`, q: `Yukarıdaki kesrin payı ve paydası sırasıyla kaçtır?`, a: a1, o: [w1, w2]};
+            }
+        } else if (topic === 'time') {
+            let type = randInt(1, 3);
+            if (type === 1) { // Saat to dakika
+                let h = randInt(2, 5);
+                return { v: 'Saat', q: `${h} saat kaç dakikadır?`, a: (h*60).toString(), o: [(h*60+30).toString(), (h*10).toString()] };
+            } else if (type === 2) { // Hafta to gün
+                let d = randInt(2, 5);
+                return { v: 'Hafta', q: `${d} hafta kaç gündür?`, a: (d*7).toString(), o: [(d*5).toString(), (d*30).toString()] };
+            } else { // Yıl to ay
+                let y = randInt(2, 4);
+                return { v: 'Yıl', q: `${y} yıl kaç aydır?`, a: (y*12).toString(), o: [(y*10).toString(), (y*7).toString()] };
+            }
+        } else if (topic === 'geometry') {
+            let type = randInt(1, 3);
+            let shapes = [
+                {name: 'Üçgen', sides: 3, corners: 3},
+                {name: 'Kare', sides: 4, corners: 4},
+                {name: 'Dikdörtgen', sides: 4, corners: 4},
+                {name: 'Çember', sides: 0, corners: 0}
+            ];
+            let shape = shapes[randInt(0, shapes.length-1)];
+            if(type === 1) { // Kenar sayısı
+                let ans = shape.sides;
+                return { v: shape.name, q: `${shape.name} şeklinin kaç kenarı vardır?`, a: ans.toString(), o: getWrongs(ans, 'none', 2) };
+            } else if (type === 2) { // Köşe sayısı
+                let ans = shape.corners;
+                return { v: shape.name, q: `${shape.name} şeklinin kaç köşesi vardır?`, a: ans.toString(), o: getWrongs(ans, 'none', 2) };
+            } else { // 3D Shapes basics
+                return { v: 'Küp', q: 'Küpün kaç yüzü vardır?', a: '6', o: ['8', '4'] };
+            }
+        } else if (topic === 'symmetry') {
+            let type = randInt(1, 2);
+            if(type === 1) {
+                return { v: 'Kare', q: 'Karenin kaç tane simetri doğrusu vardır?', a: '4', o: ['2', '1'] };
+            } else {
+                return { v: 'Dikdörtgen', q: 'Dikdörtgenin kaç tane simetri doğrusu vardır?', a: '2', o: ['4', '1'] };
+            }
+        } else if (topic === 'data') {
+            let type = randInt(1, 2);
+            if(type === 1) {
+                let count = randInt(5, 12);
+                let cetele = count;
+                return { v: 'Çetele', q: `Çetele tablosunda ${count} sayısı nasıl ifade edilir?`, a: `${count} çizgi`, o: [`${count+1} çizgi`, `${count-1} çizgi`] };
+            } else {
+                let c1=randInt(3,7), c2=randInt(2,6);
+                let diff = Math.abs(c1-c2);
+                if(diff === 0) diff++;
+                return { v: 'Sıklık', q: `Tabloda elma sayısı ${c1}, armut sayısı ${c2}'dir. Aralarındaki fark kaçtır?`, a: diff.toString(), o: getWrongs(diff, 'none', 2) };
+            }
+        }
+        return null; // Fallback to static
+    }
+
     function nextQuizQuestion() {
         let visual = "", question = "", correct = "", options = [];
         let r = Math.random;
 
-        if (typeof CURRICULUM_DATA !== 'undefined' && CURRICULUM_DATA[currentQuizTopic] && CURRICULUM_DATA[currentQuizTopic].questions) {
+        let dynamicQ = generateDynamicMathQuestion(currentQuizTopic);
+        if (dynamicQ) {
+            visual = `<span style="font-size: ${dynamicQ.v && dynamicQ.v.toString().length > 5 ? '3rem' : '4rem'}">${dynamicQ.v}</span>`;
+            question = dynamicQ.q; correct = dynamicQ.a; options = [correct, ...dynamicQ.o];
+        } else if (typeof CURRICULUM_DATA !== 'undefined' && CURRICULUM_DATA[currentQuizTopic] && CURRICULUM_DATA[currentQuizTopic].questions) {
             let qArray = CURRICULUM_DATA[currentQuizTopic].questions;
             let qs = qArray[Math.floor(r() * qArray.length)];
-            
-            // Handle dynamically generated math logic vs static text
-            if (currentQuizTopic === 'money' && !qs.v) {
-                // Keep the dynamic random money generator as a special case if we want, 
-                // but since we added static questions to money, we can just use them.
-            }
-            if (currentQuizTopic === 'data' && !qs.v) {
-                 // Same for data
-            }
-
-            visual = `<span style="font-size: ${qs.v && qs.v.length > 5 ? '3rem' : '4rem'}">${qs.v}</span>`;
+            visual = `<span style="font-size: ${qs.v && qs.v.toString().length > 5 ? '3rem' : '4rem'}">${qs.v}</span>`;
             question = qs.q; correct = qs.a; options = [correct, ...qs.o];
         } else {
             visual = "❓";
@@ -325,6 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
             correct = "Tamam";
             options = ["Tamam", "Hata", "Geri"];
         }
+
 
 
         document.getElementById('quiz-visual').innerHTML = visual;
