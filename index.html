@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoTwin - Benzer Fotoğraf Bulucu</title>
+    <meta name="description" content="Klasörünüzdeki benzer ve tekrarlanan fotoğrafları hızlıca bulun">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header" id="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <rect x="2" y="2" width="12" height="12" rx="3" stroke="url(#g1)" stroke-width="2"/>
+                            <rect x="18" y="2" width="12" height="12" rx="3" stroke="url(#g1)" stroke-width="2"/>
+                            <rect x="2" y="18" width="12" height="12" rx="3" stroke="url(#g2)" stroke-width="2"/>
+                            <rect x="18" y="18" width="12" height="12" rx="3" stroke="url(#g2)" stroke-width="2"/>
+                            <circle cx="8" cy="8" r="2" fill="url(#g1)"/>
+                            <circle cx="24" cy="8" r="2" fill="url(#g1)"/>
+                            <circle cx="8" cy="24" r="2" fill="url(#g2)"/>
+                            <circle cx="24" cy="24" r="2" fill="url(#g2)"/>
+                            <defs>
+                                <linearGradient id="g1" x1="0" y1="0" x2="32" y2="32">
+                                    <stop stop-color="#818cf8"/>
+                                    <stop offset="1" stop-color="#c084fc"/>
+                                </linearGradient>
+                                <linearGradient id="g2" x1="0" y1="0" x2="32" y2="32">
+                                    <stop stop-color="#c084fc"/>
+                                    <stop offset="1" stop-color="#f472b6"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h1 class="logo-text">PhotoTwin</h1>
+                </div>
+                <div class="header-stats" id="header-stats" style="display:none;">
+                    <div class="stat-chip">
+                        <span class="stat-icon">📁</span>
+                        <span id="stat-total">0</span> fotoğraf
+                    </div>
+                    <div class="stat-chip accent">
+                        <span class="stat-icon">🔗</span>
+                        <span id="stat-groups">0</span> benzer grup
+                    </div>
+                    <div class="stat-chip warning">
+                        <span class="stat-icon">📋</span>
+                        <span id="stat-duplicates">0</span> kopya
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content" id="main-content">
+            <!-- Landing -->
+            <section class="landing" id="landing-section">
+                <div class="landing-glow"></div>
+                <div class="landing-content">
+                    <div class="landing-badge">AI Destekli Görüntü Analizi</div>
+                    <h2 class="landing-title">
+                        Benzer Fotoğrafları<br>
+                        <span class="gradient-text">Anında Keşfedin</span>
+                    </h2>
+                    <p class="landing-desc">
+                        Klasörünüzü seçin, gerisini biz halledelim. Perceptual hashing teknolojisi ile
+                        benzer ve tekrarlanan fotoğrafları otomatik olarak gruplayalım.
+                    </p>
+                    <div class="landing-buttons">
+                        <button class="btn-primary" id="btn-select-folder">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M2 5C2 3.89543 2.89543 3 4 3H7.17157C7.70201 3 8.21071 3.21071 8.58579 3.58579L9.41421 4.41421C9.78929 4.78929 10.298 5 10.8284 5H16C17.1046 5 18 5.89543 18 7V15C18 16.1046 17.1046 17 16 17H4C2.89543 17 2 16.1046 2 15V5Z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </svg>
+                            Benzer Fotoğrafları Bul
+                        </button>
+                        <button class="btn-secondary-hero" id="btn-organize">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 1C10 1 12.5 4.5 16 6C16 6 14 10 10 12C6 10 4 6 4 6C7.5 4.5 10 1 10 1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+                                <circle cx="10" cy="14" r="1.5" fill="currentColor"/>
+                                <path d="M10 15.5V19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M7 17.5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            Konuma Göre Organize Et
+                        </button>
+                        <button class="btn-secondary-hero" id="btn-batch-rename">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M11.5 4.5L15.5 8.5M13 3L17 7L6 18H2V14L13 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Toplu İsim Değiştir
+                        </button>
+                        <button class="btn-secondary-hero" id="btn-batch-compress-landing">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M8 2V10M8 10L5 7M8 10L11 7M2 14H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Fotoğrafları Sıkıştır
+                        </button>
+                        <button class="btn-secondary-hero" id="btn-quality-scan">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M10 5L10 15M5 10L15 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            Kalite Analizi (Bulanık/Karanlık)
+                        </button>
+                    </div>
+                    <p class="landing-note">Dosyalarınız tarayıcınızda işlenir, hiçbir yere yüklenmez.</p>
+                </div>
+                <div class="landing-features">
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Hızlı Tarama</h3>
+                        <p>Yüzlerce fotoğrafı saniyeler içinde analiz eder</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎯</div>
+                        <h3>Hassas Eşleşme</h3>
+                        <p>Perceptual hash ile görsel benzerliği algılar</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>Gizlilik Odaklı</h3>
+                        <p>Tüm işlem yerel olarak gerçekleşir</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress -->
+            <section class="progress-section" id="progress-section" style="display:none;">
+                <div class="progress-card">
+                    <div class="progress-spinner">
+                        <svg class="spinner-svg" viewBox="0 0 100 100">
+                            <circle class="spinner-track" cx="50" cy="50" r="42"/>
+                            <circle class="spinner-fill" cx="50" cy="50" r="42"/>
+                        </svg>
+                        <div class="spinner-percent" id="progress-percent">0%</div>
+                    </div>
+                    <h3 class="progress-title" id="progress-title">Fotoğraflar analiz ediliyor...</h3>
+                    <p class="progress-detail" id="progress-detail">Hazırlanıyor...</p>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results -->
+            <section class="results-section" id="results-section" style="display:none;">
+                <div class="results-toolbar">
+                    <div class="toolbar-left">
+                        <button class="btn-secondary" id="btn-new-scan">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M2 8C2 4.68629 4.68629 2 8 2C9.85652 2 11.5076 2.87388 12.5858 4.24264" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M14 8C14 11.3137 11.3137 14 8 14C6.14348 14 4.49238 13.1261 3.41421 11.7574" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                <path d="M13 2V5H10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M3 14V11H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Yeni Tarama
+                        </button>
+                        <button class="btn-secondary" id="btn-add-photos" style="display:none; margin-left: 8px;">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            Dosya Ekle
+                        </button>
+                        <div class="sensitivity-control">
+                            <label for="sensitivity-slider">Hassasiyet:</label>
+                            <input type="range" id="sensitivity-slider" min="1" max="20" value="10">
+                            <span id="sensitivity-value">10</span>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <div class="view-toggle">
+                            <button class="view-btn active" id="btn-view-grid" title="Grid görünüm">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                                    <rect x="9" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                                    <rect x="1" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                                    <rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                            </button>
+                            <button class="view-btn" id="btn-view-list" title="Liste görünüm">
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                    <line x1="1" y1="3" x2="15" y2="3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="1" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <line x1="1" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-container" id="results-container"></div>
+
+                <div class="no-results" id="no-results" style="display:none;">
+                    <div class="no-results-icon">✨</div>
+                    <h3>Benzer fotoğraf bulunamadı</h3>
+                    <p>Klasörünüzdeki tüm fotoğraflar benzersiz görünüyor.</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Delete Bar -->
+        <div class="delete-bar" id="delete-bar" style="display:none;">
+            <div class="delete-bar-content">
+                <div class="delete-bar-left">
+                    <span class="delete-bar-count" id="delete-bar-count">0 fotoğraf seçildi</span>
+                    <button class="btn-ghost" id="btn-deselect-all">Seçimi Kaldır</button>
+                </div>
+                <div class="delete-bar-right" style="display: flex; gap: 12px;">
+                    <button class="btn-secondary" id="btn-rename-selected" style="display:none;">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M11 3L13 5M11.5 2.5L13.5 4.5L5 13H3V11L11.5 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        İsim Değiştir
+                    </button>
+                    <button class="btn-primary" id="btn-compress-selected" style="padding: 8px 16px;">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M8 2V10M8 10L5 7M8 10L11 7M2 14H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Sıkıştır (WebP)
+                    </button>
+                    <button class="btn-danger" id="btn-delete-selected">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M7 7L7 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M9 7L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M2.5 4.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M4 4.5V13C4 13.8284 4.67157 14.5 5.5 14.5H10.5C11.3284 14.5 12 13.8284 12 13V4.5" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M6.5 4.5V3C6.5 2.44772 6.94772 2 7.5 2H8.5C9.05228 2 9.5 2.44772 9.5 3V4.5" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        Seçilenleri Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirm Modal -->
+        <div class="modal-overlay" id="confirm-modal" style="display:none;">
+            <div class="modal-card">
+                <div class="modal-icon">🗑️</div>
+                <h3 class="modal-title">Seçili Fotoğrafları Silmek İstiyor musunuz?</h3>
+                <p class="modal-desc" id="confirm-modal-desc"></p>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="btn-cancel-delete">İptal</button>
+                    <button class="btn-danger" id="btn-confirm-delete">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M7 7L7 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M9 7L9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M2.5 4.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M4 4.5V13C4 13.8284 4.67157 14.5 5.5 14.5H10.5C11.3284 14.5 12 13.8284 12 13V4.5" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M6.5 4.5V3C6.5 2.44772 6.94772 2 7.5 2H8.5C9.05228 2 9.5 2.44772 9.5 3V4.5" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                        Evet, Sil
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organize Options Modal -->
+        <div class="modal-overlay" id="organize-options-modal" style="display:none;">
+            <div class="modal-card">
+                <div class="modal-icon">⚙️</div>
+                <h3 class="modal-title">Organize Yöntemi</h3>
+                <p class="modal-desc">Fotoğraflarınız konuma göre nasıl düzenlensin?</p>
+                
+                <div class="organize-options-list">
+                    <label class="org-option-label">
+                        <input type="radio" name="org-mode" value="folder" checked>
+                        <div class="org-option-card">
+                            <h4>📁 Klasörlere Ayır</h4>
+                            <p>Ülke ve Şehir adlarına göre alt klasörler oluşturulur.</p>
+                        </div>
+                    </label>
+                    <label class="org-option-label">
+                        <input type="radio" name="org-mode" value="rename">
+                        <div class="org-option-card">
+                            <h4>✏️ İsim Değiştir</h4>
+                            <p>Fotoğraflar Ülke klasörü içine taşınır ve "Şehir_1.jpg" şeklinde yeniden adlandırılır.</p>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="modal-actions" style="margin-top: 24px;">
+                    <button class="btn-secondary" id="btn-cancel-organize">İptal</button>
+                    <button class="btn-primary" id="btn-start-organize">Devam Et</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rename Modal -->
+        <div class="modal-overlay" id="rename-modal" style="display:none;">
+            <div class="modal-card">
+                <div class="modal-icon">✏️</div>
+                <h3 class="modal-title">Toplu İsim Değiştir</h3>
+                <p class="modal-desc">Yeni isim formatını ve başlangıç sayısını belirleyin.</p>
+                <div class="rename-input-group">
+                    <div class="input-field">
+                        <label for="rename-format-input">İsim Şablonu <span class="label-hint">({n} sayı yerine geçer)</span></label>
+                        <input type="text" id="rename-format-input" class="modern-input" value="Fotograf_{n}" placeholder="Örn: Tatil_2024_{n}">
+                    </div>
+                    
+                    <div class="input-field">
+                        <label for="rename-start-input">Başlangıç Sayısı</label>
+                        <input type="number" id="rename-start-input" class="modern-input" value="1" min="1">
+                    </div>
+                    
+                    <div class="preview-box">
+                        <div class="preview-icon">👁️</div>
+                        <div class="preview-text">
+                            <span class="preview-label">Canlı Önizleme</span>
+                            <span id="rename-preview" class="preview-value">Fotograf_1.jpg</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="btn-cancel-rename">İptal</button>
+                    <button class="btn-primary" id="btn-confirm-rename">Uygula</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Organize Result Modal -->
+        <div class="modal-overlay" id="organize-modal" style="display:none;">
+            <div class="modal-card organize-result-card">
+                <div class="modal-icon" id="organize-modal-icon">📍</div>
+                <h3 class="modal-title" id="organize-modal-title">Organize Tamamlandı!</h3>
+                <p class="modal-desc" id="organize-modal-desc"></p>
+                <div class="organize-location-list" id="organize-location-list"></div>
+                <div class="modal-actions">
+                    <button class="btn-primary" id="btn-organize-close" style="width:100%;">Tamam</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lightbox -->
+        <div class="lightbox" id="lightbox" style="display:none;">
+            <div class="lightbox-overlay" id="lightbox-overlay"></div>
+            <div class="lightbox-content">
+                <button class="lightbox-close" id="lightbox-close">&times;</button>
+                <div class="lightbox-layout">
+                    <img class="lightbox-img" id="lightbox-img" alt="">
+                    <div class="lightbox-sidebar">
+                        <div class="lightbox-info" id="lightbox-info"></div>
+                        <div class="lightbox-exif" id="lightbox-exif" style="display:none;">
+                            <h4>EXIF Bilgileri</h4>
+                            <div id="exif-data"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kütüphaneler -->
+    <script src="https://cdn.jsdelivr.net/npm/exifr/dist/lite.umd.js"></script>
+    
+    <script src="app.js"></script>
+</body>
+</html>
